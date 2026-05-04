@@ -40,14 +40,14 @@ class UserController extends Controller
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => bcrypt($request->password),
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'password' => $request->password, // Auto-hashed by model cast
         ]);
 
         $user->assignRole($request->roles);
 
-        return redirect()->route('admin.users.index')->with('success', 'User created successfully.');
+        return redirect()->route('admin.users.index')->with('success', __('User created successfully.'));
     }
 
     /**
@@ -74,12 +74,12 @@ class UserController extends Controller
 
         if ($request->filled('password')) {
             $request->validate(['password' => 'min:8|confirmed']);
-            $user->update(['password' => bcrypt($request->password)]);
+            $user->update(['password' => $request->password]); // Auto-hashed by model cast
         }
 
         $user->syncRoles($request->roles);
 
-        return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
+        return redirect()->route('admin.users.index')->with('success', __('User updated successfully.'));
     }
 
     /**
@@ -93,6 +93,6 @@ class UserController extends Controller
 
         $user->delete();
 
-        return redirect()->route('admin.users.index')->with('success', 'User deleted successfully.');
+        return redirect()->route('admin.users.index')->with('success', __('User deleted successfully.'));
     }
 }

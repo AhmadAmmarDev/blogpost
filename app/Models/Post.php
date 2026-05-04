@@ -66,9 +66,9 @@ class Post extends Model
         $post = $this->whereJsonContains('old_slugs', $value)->first();
 
         if ($post) {
-            // We found a post with an old slug, we should redirect to the new one.
-            // However, resolveRouteBinding is not the best place to perform redirects.
-            // We will return the post and handle the redirect in the controller or a middleware.
+            // Flag the post so PostController::show() can issue the 301 redirect.
+            // We cannot redirect here because resolveRouteBinding must return a model,
+            // not a response. The controller handles the redirect.
             $post->is_old_slug = true;
             return $post;
         }
@@ -90,5 +90,13 @@ class Post extends Model
     public function attachments(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Attachment::class);
+    }
+
+    /**
+     * Get the comments for the post.
+     */
+    public function comments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Comment::class);
     }
 }

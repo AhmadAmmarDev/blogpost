@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Actions\Posts\CreatePostAction;
+use App\Actions\Posts\UpdatePostAction;
+use App\Actions\Attachments\StoreAttachmentAction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -19,7 +21,6 @@ class PostController extends Controller implements HasMiddleware
     {
         return [
             new Middleware('auth', except: ['index', 'show']),
-            new Middleware(\Spatie\Honeypot\Http\Middleware\ProtectAgainstSpam::class, only: ['store', 'update']),
         ];
     }
     /**
@@ -27,7 +28,7 @@ class PostController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        $posts = Post::with('author')->latest()->paginate(10);
+        $posts = Post::with(['author', 'attachments'])->latest()->paginate(10);
         return view('posts.index', compact('posts'));
     }
 
@@ -42,7 +43,7 @@ class PostController extends Controller implements HasMiddleware
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request, \App\Actions\Posts\CreatePostAction $createPostAction, \App\Actions\Attachments\StoreAttachmentAction $storeAttachmentAction)
+    public function store(Request $request, CreatePostAction $createPostAction, StoreAttachmentAction $storeAttachmentAction)
     {
         $request->validate([
             'title' => 'required|string|max:255',
@@ -58,7 +59,7 @@ class PostController extends Controller implements HasMiddleware
             }
         }
 
-        return redirect()->route('posts.index')->with('success', 'Post created successfully.');
+        return redirect()->route('posts.index')->with('success', __('Post created successfully.'));
     }
 
     /**
@@ -87,21 +88,17 @@ class PostController extends Controller implements HasMiddleware
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Post $post, \App\Actions\Posts\UpdatePostAction $updatePostAction, \App\Actions\Attachments\StoreAttachmentAction $storeAttachmentAction)
+    public function update(Request $request, Post $post, UpdatePostAction $updatePostAction, StoreAttachmentAction $storeAttachmentAction)
     {
+        Gate::authorize('update', $post); // Auth check FIRST before exposing validation errors
+
         $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'attachments.*' => 'nullable|file|max:10240',
+            'title'          => 'required|string|max:255',
+            'content'        => 'required|string',
+            'attachments.*'  => 'nullable|file|max:10240',
         ]);
 
-        Gate::authorize('update', $post);
-
-        $updatePostAction->execute($post, [
-            'title' => $request->title,
-            'slug' => Str::slug($request->title) . '-' . $post->id,
-            'content' => $request->content,
-        ]);
+        $updatePostAction->execute($post, $request->only('title', 'content'));
 
         if ($request->hasFile('attachments')) {
             foreach ($request->file('attachments') as $file) {
@@ -109,7 +106,7 @@ class PostController extends Controller implements HasMiddleware
             }
         }
 
-        return redirect()->route('posts.index')->with('success', 'Post updated successfully.');
+        return redirect()->route('posts.index')->with('success', __('Post updated successfully.'));
     }
 
     /**
@@ -119,6 +116,6 @@ class PostController extends Controller implements HasMiddleware
     {
         Gate::authorize('delete', $post);
         $post->delete();
-        return redirect()->route('posts.index')->with('success', 'Post deleted successfully.');
+        return redirect()->route('posts.index')->with('success', __('Post deleted successfully.'));
     }
 }

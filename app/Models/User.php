@@ -21,7 +21,7 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'email', 'role'])
+            ->logOnly(['name', 'email'])   // 'role' is managed via Spatie pivot, not a column
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -41,15 +41,12 @@ class User extends Authenticatable
         'social_links',
     ];
 
-    public const ROLE_ADMIN = 'admin';
-    public const ROLE_USER = 'user';
-
     /**
      * Check if the user is an admin.
      */
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return $this->hasRole('Admin');
     }
 
     /**

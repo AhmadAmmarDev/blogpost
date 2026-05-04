@@ -63,7 +63,7 @@
                         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                             @foreach($post->attachments as $attachment)
                                 <div class="group relative aspect-video overflow-hidden rounded-2xl bg-slate-100 border border-slate-200 hover:border-indigo-300 transition-all">
-                                    @if(Str::endsWith($attachment->path, ['.jpg', '.jpeg', '.png', '.webp', '.gif']))
+                                    @if(Str::endsWith(strtolower($attachment->path), ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.svg', '.bmp']))
                                         <img src="{{ asset('storage/' . $attachment->path) }}" alt="{{ $attachment->alt_text }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     @else
                                         <div class="flex flex-col items-center justify-center h-full text-slate-400">
@@ -83,12 +83,60 @@
                     @endif
                 </article>
 
-                <div class="p-10 bg-indigo-600 rounded-3xl text-center text-white">
-                    <h3 class="text-2xl font-bold mb-4">Enjoyed this article?</h3>
-                    <p class="text-indigo-100 mb-8 max-w-md mx-auto">Subscribe to our newsletter to get the latest tech insights delivered straight to your inbox.</p>
-                    <div class="flex max-w-md mx-auto">
-                        <input type="email" placeholder="youremail@example.com" class="flex-grow px-6 py-3 rounded-l-xl text-slate-900 focus:outline-none">
-                        <button class="bg-indigo-900 px-6 py-3 rounded-r-xl font-bold hover:bg-black transition-colors">Subscribe</button>
+                <!-- Comments Section -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-8">{{ __('Comments') }} ({{ $post->comments()->where('is_approved', true)->count() }})</h3>
+                    
+                    @auth
+                    <form action="{{ route('comments.store', $post) }}" method="POST" class="mb-10">
+                        @csrf
+                        <div class="mb-4">
+                            <label for="content" class="sr-only">{{ __('Your Comment') }}</label>
+                            <textarea id="content" name="content" rows="4" class="block w-full rounded-2xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition-colors" placeholder="{{ __('Add to the discussion...') }}" required></textarea>
+                            <x-input-error :messages="$errors->get('content')" class="mt-2" />
+                        </div>
+                        <div class="flex justify-end">
+                            <x-primary-button>
+                                {{ __('Post Comment') }}
+                            </x-primary-button>
+                        </div>
+                    </form>
+                    @else
+                    <div class="mb-10 p-4 bg-slate-50 rounded-xl text-center">
+                        <p class="text-slate-600">{{ __('Please log in to leave a comment.') }} <a href="{{ route('login') }}" class="text-indigo-600 font-bold hover:underline">{{ __('Log in') }}</a></p>
+                    </div>
+                    @endauth
+
+                    <div class="space-y-6">
+                        @forelse($post->comments()->with('user')->where('is_approved', true)->latest()->get() as $comment)
+                            <div class="flex space-x-4 p-4 rounded-2xl bg-slate-50">
+                                <div class="shrink-0">
+                                    <div class="w-10 h-10 rounded-full bg-indigo-200 flex items-center justify-center text-indigo-800 font-bold">
+                                        {{ substr($comment->user->name ?? 'G', 0, 1) }}
+                                    </div>
+                                </div>
+                                <div class="flex-grow">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <h4 class="font-bold text-slate-900">{{ $comment->user->name ?? __('Guest') }}</h4>
+                                        <span class="text-xs text-slate-500">{{ $comment->created_at->diffForHumans() }}</span>
+                                    </div>
+                                    <p class="text-slate-700">{{ $comment->content }}</p>
+                                </div>
+                                @can('delete', $comment)
+                                <div class="shrink-0 flex items-start">
+                                    <form action="{{ route('comments.destroy', $comment) }}" method="POST" onsubmit="return confirm('{{ __('Are you sure you want to delete this comment?') }}');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-slate-400 hover:text-red-600 transition-colors" title="{{ __('Delete Comment') }}">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                                @endcan
+                            </div>
+                        @empty
+                            <p class="text-slate-500 italic">{{ __('No comments yet. Be the first to start the discussion!') }}</p>
+                        @endforelse
                     </div>
                 </div>
             </div>

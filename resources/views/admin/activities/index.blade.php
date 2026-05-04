@@ -12,17 +12,17 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-100">
-                                <th class="py-4 px-6 font-bold text-slate-700">User</th>
-                                <th class="py-4 px-6 font-bold text-slate-700">Description</th>
-                                <th class="py-4 px-6 font-bold text-slate-700">Subject</th>
-                                <th class="py-4 px-6 font-bold text-slate-700">Date</th>
+                                <th class="py-4 px-6 font-bold text-slate-700">{{ __('User') }}</th>
+                                <th class="py-4 px-6 font-bold text-slate-700">{{ __('Description') }}</th>
+                                <th class="py-4 px-6 font-bold text-slate-700">{{ __('Subject') }}</th>
+                                <th class="py-4 px-6 font-bold text-slate-700">{{ __('Date') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($activities as $activity)
                                 <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                                     <td class="py-4 px-6">
-                                        {{ $activity->causer->name ?? 'System' }}
+                                        {{ $activity->causer->name ?? __('System') }}
                                     </td>
                                     <td class="py-4 px-6">
                                         <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider 
@@ -30,7 +30,7 @@
                                             {{ $activity->description === 'updated' ? 'bg-amber-50 text-amber-600' : '' }}
                                             {{ $activity->description === 'deleted' ? 'bg-rose-50 text-rose-600' : '' }}
                                         ">
-                                            {{ $activity->description }}
+                                            {{ __($activity->description) }}
                                         </span>
                                     </td>
                                     <td class="py-4 px-6 text-slate-500">

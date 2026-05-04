@@ -11,12 +11,12 @@
             <div class="bg-white overflow-hidden shadow-sm rounded-3xl mb-8">
                 <div class="p-8 text-gray-900 flex items-center justify-between">
                     <div>
-                        <h1 class="text-3xl font-bold mb-2">Welcome back, {{ Auth::user()->name }}! 👋</h1>
-                        <p class="text-slate-500">Here's what's happening with your blog today.</p>
+                        <h1 class="text-3xl font-bold mb-2">{{ __('Welcome back') }}, {{ Auth::user()->name }}! 👋</h1>
+                        <p class="text-slate-500">{{ __('Here\'s what\'s happening with your blog today.') }}</p>
                     </div>
                     <div class="hidden md:block">
                         <span class="px-4 py-2 bg-indigo-50 text-indigo-600 rounded-full font-bold text-sm uppercase tracking-widest">
-                            {{ Auth::user()->role }} Account
+                            {{ __(ucfirst(Auth::user()->role)) }} {{ __('Account') }}
                         </span>
                     </div>
                 </div>
@@ -31,7 +31,7 @@
                         </div>
                         <span class="text-emerald-500 font-bold text-sm">+12%</span>
                     </div>
-                    <h3 class="text-slate-500 font-medium mb-1">Total Articles</h3>
+                    <h3 class="text-slate-500 font-medium mb-1">{{ __('Total Articles') }}</h3>
                     <p class="text-3xl font-bold text-slate-900">{{ $stats['total_posts'] }}</p>
                 </div>
 
@@ -42,7 +42,7 @@
                         </div>
                         <span class="text-slate-400 font-bold text-sm">Lifetime</span>
                     </div>
-                    <h3 class="text-slate-500 font-medium mb-1">My Contributions</h3>
+                    <h3 class="text-slate-500 font-medium mb-1">{{ __('My Contributions') }}</h3>
                     <p class="text-3xl font-bold text-slate-900">{{ $stats['my_posts'] }}</p>
                 </div>
 
@@ -53,41 +53,41 @@
                         </div>
                         <span class="text-emerald-500 font-bold text-sm">+5.2k</span>
                     </div>
-                    <h3 class="text-slate-500 font-medium mb-1">Total Views</h3>
+                    <h3 class="text-slate-500 font-medium mb-1">{{ __('Total Views') }}</h3>
                     <p class="text-3xl font-bold text-slate-900">12,405</p>
                 </div>
             </div>
 
             <!-- Quick Actions -->
             <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-                <h3 class="text-xl font-bold mb-6 text-slate-900">Quick Actions</h3>
+                <h3 class="text-xl font-bold mb-6 text-slate-900">{{ __('Quick Actions') }}</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <a href="{{ route('posts.create') }}" class="flex items-center p-4 bg-slate-50 rounded-2xl hover:bg-indigo-600 hover:text-white transition-all group">
                         <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center mr-4 group-hover:bg-indigo-500 shadow-sm">
                             <svg class="w-5 h-5 text-indigo-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                         </div>
-                        <span class="font-bold">Create Post</span>
+                        <span class="font-bold">{{ __('Create Post') }}</span>
                     </a>
 
                     <a href="{{ route('posts.index') }}" class="flex items-center p-4 bg-slate-50 rounded-2xl hover:bg-indigo-600 hover:text-white transition-all group">
                         <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center mr-4 group-hover:bg-indigo-500 shadow-sm">
                             <svg class="w-5 h-5 text-indigo-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         </div>
-                        <span class="font-bold">View Blog</span>
+                        <span class="font-bold">{{ __('View Blog') }}</span>
                     </a>
 
                     <a href="{{ route('profile.edit') }}" class="flex items-center p-4 bg-slate-50 rounded-2xl hover:bg-indigo-600 hover:text-white transition-all group">
                         <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center mr-4 group-hover:bg-indigo-500 shadow-sm">
                             <svg class="w-5 h-5 text-indigo-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                         </div>
-                        <span class="font-bold">Edit Profile</span>
+                        <span class="font-bold">{{ __('Edit Profile') }}</span>
                     </a>
 
                     <div class="flex items-center p-4 bg-slate-100/50 rounded-2xl opacity-50 cursor-not-allowed">
                         <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center mr-4 shadow-sm">
                             <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         </div>
-                        <span class="font-bold">Settings</span>
+                        <span class="font-bold">{{ __('Settings') }}</span>
                     </div>
                 </div>
             </div>

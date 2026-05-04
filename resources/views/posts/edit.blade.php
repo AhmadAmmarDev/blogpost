@@ -17,7 +17,6 @@
                     <form action="{{ route('posts.update', $post) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                         @csrf
                         @method('PUT')
-                        @honeypot
                         <div>
                             <label for="title" class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Title</label>
                             <input type="text" name="title" id="title" value="{{ old('title', $post->title) }}" 

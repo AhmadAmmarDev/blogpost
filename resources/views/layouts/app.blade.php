@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,10 +10,28 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" nonce="{{ csp_nonce() }}" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <style nonce="{{ csp_nonce() }}">
+            :root {
+                --brand-main: {{ $brand['main_color'] }};
+                --brand-accent: {{ $brand['accent_color'] }};
+            }
+            .text-indigo-600 { color: var(--brand-main) !important; }
+            .bg-indigo-600 { background-color: var(--brand-main) !important; }
+            .hover\:text-indigo-700:hover { color: var(--brand-main) !important; opacity: 0.9; }
+            .hover\:bg-indigo-700:hover { background-color: var(--brand-main) !important; opacity: 0.9; }
+            .focus\:ring-indigo-500:focus { --tw-ring-color: var(--brand-main) !important; }
+            .border-indigo-500 { border-color: var(--brand-main) !important; }
+            
+            /* Custom Brand Overrides */
+            .btn-primary { background-color: var(--brand-main); }
+            .link-brand { color: var(--brand-main); }
+            .accent-highlight { color: var(--brand-accent); }
+        </style>
     </head>
     <body class="font-sans antialiased">
         <div class="min-h-screen bg-gray-100">
